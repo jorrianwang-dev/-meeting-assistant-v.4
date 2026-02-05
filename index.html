@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>会议运营助手 Demo V5</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f5f5f5;
+        color: rgb(102, 102, 102);
+      }
+      #app {
+        display: flex;
+        height: 100vh;
+      }
+      .sidebar {
+        width: 240px;
+        background: rgb(0, 45, 40);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        padding: 16px 12px;
+      }
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .app-logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: rgb(26, 77, 72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+      .app-title {
+        font-weight: 600;
+      }
+      .current-meeting {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 12px;
+      }
+      .current-meeting-name {
+        font-weight: 600;
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: auto;
+      }
+      .nav-item {
+        border: none;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: transparent;
+        color: #fff;
+        text-align: left;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .nav-item.active {
+        background: rgb(26, 77, 72);
+      }
+      .sidebar-footer {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 12px;
+      }
+      .main {
+        flex: 1;
+        padding: 16px 24px;
+        overflow-y: auto;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .section-header h1 {
+        margin: 0;
+        font-size: 22px;
+        color: rgb(26, 77, 72);
+      }
+      .section-body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .empty-hint {
+        padding: 16px;
+        border-radius: 12px;
+        background: #fff7ea;
+        color: #8a6122;
+        border: 1px solid rgba(225, 184, 127, 0.7);
+      }
+      .card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 16px 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .form-group-inline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .form-group label {
+        font-size: 14px;
+      }
+      input[type="text"],
+      input[type="number"],
+      input[type="time"],
+      textarea,
+      select {
+        border-radius: 10px;
+        border: 1px solid rgb(204, 204, 204);
+        padding: 8px 10px;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      textarea {
+        resize: vertical;
+      }
+      .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .form-actions-left {
+        display: flex;
+        justify-content: flex-start;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .btn {
+        border-radius: 999px;
+        border: none;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: inherit;
+      }
+      .btn.primary {
+        background: rgb(26, 77, 72);
+        color: #fff;
+      }
+      .btn.primary:hover {
+        background: rgb(0, 45, 40);
+      }
+      .btn.secondary {
+        background: #ffffff;
+        border: 1px solid rgb(204, 204, 204);
+        color: rgb(26, 77, 72);
+      }
+      .btn.secondary:hover {
+        background: #f2f2f2;
+      }
+      .btn.small {
+        padding: 4px 10px;
+        font-size: 13px;
+      }
+      .meeting-tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .meeting-tab {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #ffffff;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .meeting-tab-main {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .meeting-tab-name {
+        font-weight: 500;
+      }
+      .meeting-tab-actions {
+        display: flex;
+        gap: 4px;
+      }
+      .meeting-tab button {
+        border-radius: 999px;
+        border: none;
+        padding: 4px 8px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .meeting-tab button.edit {
+        background: rgb(225, 184, 127);
+        color: #fff;
+      }
+      .meeting-tab button.delete {
+        background: #eee;
+      }
+      .meeting-tab.selected {
+        background: rgb(26, 77, 72);
+        color: #fff;
+      }
+      .meeting-tab.selected .meeting-tab-name {
+        color: #fff;
+      }
+      .meeting-tab.selected button.edit {
+        background: #fff;
+        color: rgb(26, 77, 72);
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .toggle {
+        position: relative;
+        width: 80px;
+        height: 32px;
+        border-radius: 999px;
+        border: none;
+        background: rgb(169, 169, 169);
+        padding: 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        color: #fff;
+        font-size: 13px;
+      }
+      .toggle.on {
+        background: rgb(26, 77, 72);
+      }
+      .toggle-thumb {
+        position: absolute;
+        top: 3px;
+        left: 4px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s ease;
+      }
+      .toggle.on .toggle-thumb {
+        transform: translateX(40px);
+      }
+      .toggle-label {
+        margin-left: auto;
+        margin-right: 6px;
+      }
+      .agenda-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .agenda-table-wrapper {
+        overflow-x: auto;
+      }
+      .agenda-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .agenda-table th,
+      .agenda-table td {
+        border-bottom: 1px solid #eee;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .agenda-table th {
+        background: #fafafa;
+      }
+      .agenda-row {
+        cursor: move;
+      }
+      .agenda-row.lunch {
+        background: #f4f4f4;
+      }
+      .drag-handle {
+        cursor: grab;
+        font-size: 16px;
+      }
+      .input-error {
+        border-color: #e57373;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+      }
+      .tab-button {
+        border-radius: 999px;
+        border: 1px solid rgb(204, 204, 204);
+        background: #fff;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .tab-button.active {
+        background: rgb(26, 77, 72);
+        color: #fff;
+        border-color: rgb(26, 77, 72);
+      }
+      .participants-list {
+        font-size: 14px;
+      }
+      .participants-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .participants-table th,
+      .participants-table td {
+        border-bottom: 1px solid #eee;
+        padding: 6px 8px;
+      }
+      .groups-container {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+      }
+      .group-column {
+        min-width: 180px;
+        background: #fafafa;
+        border-radius: 12px;
+        padding: 8px;
+      }
+      .group-title {
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .leader-slot {
+        border-radius: 8px;
+        background: #fff;
+        border: 1px dashed rgb(204, 204, 204);
+        padding: 4px 6px;
+        margin-bottom: 6px;
+        font-size: 12px;
+      }
+      .leader-label {
+        font-weight: 500;
+        margin-right: 4px;
+      }
+      .leader-placeholder {
+        color: #999;
+      }
+      .leader-container {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .leader-remove {
+        border: none;
+        background: transparent;
+        color: #c00;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .group-members {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-height: 40px;
+      }
+      .member-card {
+        border-radius: 999px;
+        background: #fff;
+        padding: 4px 8px;
+        font-size: 13px;
+        cursor: grab;
+        border: 1px solid #ddd;
+      }
+      .group-column.drag-over {
+        outline: 2px dashed rgb(26, 77, 72);
+      }
+      .leader-slot.drag-over {
+        outline: 2px solid rgb(26, 77, 72);
+      }
+      .two-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .check-list {
+        min-height: 40px;
+      }
+      .check-list li {
+        padding: 2px 0;
+      }
+      .output-card {
+        max-width: 960px;
+      }
+      .output-card h2 {
+        margin-top: 0;
+        margin-bottom: 8px;
+      }
+      .output-block {
+        margin-top: 12px;
+      }
+      .output-block h3 {
+        margin-bottom: 6px;
+      }
+      .output-part-block {
+        margin-top: 4px;
+      }
+      .output-part-block p {
+        margin: 2px 0;
+      }
+      .download-area {
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      .download-link {
+        color: rgb(26, 77, 72);
+      }
+      /* 输出页表格与头像 */
+      .output-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 4px;
+        font-size: 13px;
+      }
+      .output-table th,
+      .output-table td {
+        border: 1px solid #e0e0e0;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .output-table th {
+        background: #fafafa;
+      }
+      .person-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 6px;
+        margin: 2px 4px 2px 0;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        color: #000000; /* 人名使用纯黑色，方便在截图中看清楚 */
+      }
+      /* 第二个及之后的 chip 前自动加一个顿号，方便直接复制文本 */
+      .person-chip + .person-chip::before {
+        content: "、";
+        margin-right: 2px;
+      }
+      .person-avatar {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgb(26, 77, 72);
+        color: #fff;
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none; /* 头像上的字不参与复制，避免人名重复 */
+      }
+
+      @media (max-width: 900px) {
+        #app {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          flex-direction: row;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .nav {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .main {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="app-logo">📋</div>
+          <div class="app-title">会议运营助手</div>
+        </div>
+        <div class="current-meeting">
+          当前会议：<span id="currentMeetingName" class="current-meeting-name">未选择</span>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-section="board">会议看板</button>
+          <button class="nav-item" data-section="location">会议地点</button>
+          <button class="nav-item" data-section="agenda">会议议程</button>
+          <button class="nav-item" data-section="participants">会议人员</button>
+          <button class="nav-item" data-section="output">信息输出</button>
+        </nav>
+        <div class="sidebar-footer"><small>Demo V5（本地存储）</small></div>
+      </aside>
+
+      <main class="main">
+        <!-- 会议看板 -->
+        <section class="section" id="section-board">
+          <header class="section-header">
+            <h1>会议看板</h1>
+            <button id="btnAddMeeting" class="btn primary">+ 新建会议</button>
+          </header>
+          <div id="boardEmptyHint" class="empty-hint">目前还没有会议，请点击右上角「新建会议」。</div>
+          <div class="meeting-tabs" id="meetingTabs"></div>
+        </section>
+
+        <!-- 会议地点 -->
+        <section class="section" id="section-location" hidden>
+          <header class="section-header">
+            <h1>会议地点</h1>
+          </header>
+          <div class="section-body">
+            <div id="locationNoMeeting" class="empty-hint" hidden>请先在「会议看板」中创建并选择一个会议。</div>
+            <div id="locationForm" class="card" hidden>
+              <div class="form-group">
+                <label for="inputRoomNumber">会议地点</label>
+                <input
+                  id="inputRoomNumber"
+                  type="text"
+                  placeholder="例如：A1-116"
+                />
+              </div>
+              <div class="form-group">
+                <label for="inputMeetingDate">会议日期</label>
+                <input
+                  id="inputMeetingDate"
+                  type="text"
+                  placeholder="例如：2月6日（周五）"
+                />
+              </div>
+              <div class="form-group-inline">
+                <label for="inputLocationStartTime">开始时间</label>
+                <input
+                  id="inputLocationStartTime"
+                  type="time"
+                  style="width: 120px;"
+                />
+                <label for="inputLocationEndTime" style="margin-left: 16px;">结束时间</label>
+                <input
+                  id="inputLocationEndTime"
+                  type="time"
+                  style="width: 120px;"
+                />
+              </div>
+              <div class="form-group-inline">
+                <label for="inputLocationGroupCount">分组数量</label>
+                <input
+                  id="inputLocationGroupCount"
+                  type="number"
+                  min="1"
+                  placeholder="例如：2"
+                  style="width: 100px;"
+                />
+                <label for="inputPeoplePerGroup" style="margin-left: 16px;">每组人数</label>
+                <input
+                  id="inputPeoplePerGroup"
+                  type="number"
+                  min="1"
+                  placeholder="例如：12"
+                  style="width: 100px;"
+                />
+              </div>
+              <div class="form-group">
+                <label>工单文案</label>
+                <textarea
+                  id="workOrderPreview"
+                  rows="6"
+                  style="background: #f9f9f9;"
+                  placeholder="点击下方按钮生成工单文案..."
+                ></textarea>
+                <div class="form-actions-left">
+                  <button id="btnGenerateWorkOrder" class="btn primary small">生成工单文案</button>
+                  <button id="btnCopyWorkOrder" class="btn secondary small">复制工单文案</button>
+                </div>
+              </div>
+              <div class="form-group toggle-row">
+                <div>是否已拉会议摆台工单？</div>
+                <button id="toggleWorkOrder" class="toggle">
+                  <span class="toggle-thumb"></span>
+                  <span id="toggleWorkOrderLabel" class="toggle-label">没有</span>
+                </button>
+              </div>
+              <div class="form-actions">
+                <button id="btnLocationSave" class="btn secondary">保存</button>
+                <button id="btnLocationNext" class="btn primary">下一步：会议议程</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 会议议程 -->
+        <section class="section" id="section-agenda" hidden>
+          <header class="section-header">
+            <h1>会议议程</h1>
+          </header>
+          <div class="section-body">
+            <div id="agendaNoMeeting" class="empty-hint" hidden>请先在「会议看板」中创建并选择一个会议。</div>
+            <div id="agendaForm" hidden>
+              <div class="card">
+                <div class="form-group-inline">
+                  <label for="inputStartTime">会议开始时间（24 小时制）：</label>
+                  <input id="inputStartTime" type="time" />
+                </div>
+              </div>
+              <div class="card">
+                <div class="agenda-header-row">
+                  <div>议程列表</div>
+                  <button id="btnAddAgendaItem" class="btn secondary small">+ 添加一行</button>
+                </div>
+                <div class="agenda-table-wrapper">
+                  <table class="agenda-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 40px;"></th>
+                        <th>类型</th>
+                        <th>议程</th>
+                        <th>负责人</th>
+                        <th>时长（分钟）</th>
+                        <th>时间</th>
+                        <th style="width: 40px;">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="agendaTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button id="btnAgendaSave" class="btn secondary">保存</button>
+                <button id="btnAgendaNext" class="btn primary">下一步：会议人员</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 会议人员 -->
+        <section class="section" id="section-participants" hidden>
+          <header class="section-header">
+            <h1>会议人员</h1>
+          </header>
+          <div class="section-body">
+            <div id="participantsNoMeeting" class="empty-hint" hidden>请先在「会议看板」中创建并选择一个会议。</div>
+            <div id="participantsContent" hidden>
+              <div class="tabs">
+                <button class="tab-button active" data-part-tab="grouping">会议名单分组</button>
+                <button class="tab-button" data-part-tab="check">人员检测</button>
+              </div>
+              <!-- 分组 -->
+              <div id="tabGrouping" class="tab-panel">
+                <div class="card">
+                  <div class="form-group-inline" style="align-items: flex-start;">
+                    <label for="inputParticipantName">人员姓名</label>
+                    <textarea
+                      id="inputParticipantName"
+                      rows="3"
+                      style="flex: 1;"
+                      placeholder="可粘贴多个姓名，以顿号、逗号、空格、@ 或换行分隔"
+                    ></textarea>
+                  </div>
+                  <div class="form-group-inline">
+                    <label for="inputParticipantDept">部门</label>
+                    <input id="inputParticipantDept" type="text" placeholder="请输入部门" />
+                  </div>
+                  <div class="form-actions-left">
+                    <button id="btnAddParticipant" class="btn primary small">加入</button>
+                  </div>
+                </div>
+                <div class="card">
+                  <h3>人员名单（可直接修改部门和姓名）</h3>
+                  <div id="participantsList" class="participants-list"></div>
+                </div>
+                <div class="card">
+                  <div class="form-group-inline">
+                    <label for="inputGroupCount">分几组？</label>
+                    <input id="inputGroupCount" type="number" min="1" max="100" value="4" />
+                    <button id="btnAutoGroup" class="btn secondary small">一键分组</button>
+                    <button id="btnSaveGroups" class="btn primary small">保存分组</button>
+                  </div>
+                  <div id="groupsContainer" class="groups-container"></div>
+                </div>
+                <div class="form-actions">
+                  <button id="btnParticipantsSave" class="btn secondary">保存</button>
+                  <button id="btnParticipantsNext" class="btn primary">下一步：信息输出</button>
+                </div>
+              </div>
+              <!-- 人员检测 -->
+              <div id="tabCheck" class="tab-panel" hidden>
+                <div class="card">
+                  <div class="form-group">
+                    <label for="textareaCheck">请粘贴当前现场的人员名单（每行一个姓名，空行会自动忽略）：</label>
+                    <textarea id="textareaCheck" rows="8"></textarea>
+                  </div>
+                  <div class="form-actions-left">
+                    <button id="btnCheck" class="btn primary small">一键检测</button>
+                  </div>
+                </div>
+                <div class="card two-column">
+                  <div>
+                    <h3>漏掉人员</h3>
+                    <ul id="missingList" class="check-list"></ul>
+                  </div>
+                  <div>
+                    <h3>多余人员</h3>
+                    <ul id="extraList" class="check-list"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 信息输出 -->
+        <section class="section" id="section-output" hidden>
+          <header class="section-header">
+            <h1>信息输出</h1>
+          </header>
+          <div class="section-body">
+            <div id="outputNoMeeting" class="empty-hint" hidden>请先在「会议看板」中创建并选择一个会议。</div>
+            <div id="outputContent" hidden>
+              <div id="outputCard" class="card output-card">
+                <h2 id="outMeetingName">会议名称</h2>
+                <section class="output-block">
+                  <h3>📍 会议地点</h3>
+                  <p id="outLocationText"></p>
+                </section>
+                <section class="output-block">
+                  <h3>📅 会议议程</h3>
+                  <table class="agenda-table output-agenda-table">
+                    <thead>
+                      <tr>
+                        <th>类型</th>
+                        <th>议程</th>
+                        <th>负责人</th>
+                        <th>时长（分钟）</th>
+                        <th>时间</th>
+                      </tr>
+                    </thead>
+                    <tbody id="outAgendaTbody"></tbody>
+                  </table>
+                </section>
+                <section class="output-block">
+                  <h3>👥 人员名单</h3>
+                  <div id="outParticipantsByDept" class="output-part-block"></div>
+                </section>
+                <section class="output-block">
+                  <h3>📌 人员分组</h3>
+                  <div id="outGroups" class="output-part-block"></div>
+                </section>
+              </div>
+              <div class="form-actions">
+                <button id="btnCopyText" class="btn secondary">复制全文</button>
+                <button id="btnExportImage" class="btn primary">一键图片分享</button>
+              </div>
+              <div id="downloadArea" class="download-area"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+      const STORAGE_KEY = "meetingAssistantDemoV5";
+      const AgendaTypeOptions = [
+        { value: "OPENING", label: "开场" },
+        { value: "IMPORT", label: "导入" },
+        { value: "DISCUSS", label: "讨论" },
+        { value: "LUNCH", label: "午休" },
+        { value: "CONVERGE", label: "收敛" },
+      ];
+
+      let state = { meetings: [], selectedMeetingId: null };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.meetings)) {
+            state.meetings = parsed.meetings;
+            state.selectedMeetingId = parsed.selectedMeetingId || null;
+          }
+        } catch (e) {
+          console.error("loadState error", e);
+        }
+      }
+      function saveState() {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ meetings: state.meetings, selectedMeetingId: state.selectedMeetingId })
+        );
+      }
+      function getSelectedMeeting() {
+        return state.meetings.find((m) => m.id === state.selectedMeetingId) || null;
+      }
+
+      function showSection(section) {
+        ["board", "location", "agenda", "participants", "output"].forEach((id) => {
+          const el = document.getElementById("section-" + id);
+          if (el) el.hidden = id !== section;
+        });
+      }
+      function setCurrentSection(section) {
+        document.querySelectorAll(".nav-item").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.section === section);
+        });
+        if (section !== "board" && !getSelectedMeeting()) {
+          alert("请先在会议看板中新建并选择一个会议。");
+          showSection("board");
+          renderBoardSection();
+          return;
+        }
+        showSection(section);
+        renderAllSections();
+      }
+
+      // 小头像 chip
+      function createPersonChip(person) {
+        const chip = document.createElement("span");
+        chip.className = "person-chip";
+        const avatar = document.createElement("span");
+        avatar.className = "person-avatar";
+        const name = (person.name || "?").trim();
+        const firstChar = name ? name.charAt(0) : "?";
+        avatar.textContent = firstChar;
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = person.name || "";
+        chip.appendChild(avatar);
+        chip.appendChild(nameSpan);
+        return chip;
+      }
+
+      // 会议看板
+      function renderBoardSection() {
+        const listEl = document.getElementById("meetingTabs");
+        const emptyHint = document.getElementById("boardEmptyHint");
+        listEl.innerHTML = "";
+        if (state.meetings.length === 0) {
+          emptyHint.hidden = false;
+          return;
+        }
+        emptyHint.hidden = true;
+        state.meetings
+          .slice()
+          .sort((a, b) => a.createdAt - b.createdAt)
+          .forEach((m) => {
+            const tab = document.createElement("div");
+            tab.className = "meeting-tab" + (m.id === state.selectedMeetingId ? " selected" : "");
+            const main = document.createElement("div");
+            main.className = "meeting-tab-main";
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "meeting-tab-name";
+            nameSpan.textContent = m.name;
+            main.appendChild(nameSpan);
+            tab.appendChild(main);
+            const actions = document.createElement("div");
+            actions.className = "meeting-tab-actions";
+            const btnEdit = document.createElement("button");
+            btnEdit.className = "edit";
+            btnEdit.textContent = "编辑";
+            btnEdit.addEventListener("click", (e) => {
+              e.stopPropagation();
+              state.selectedMeetingId = m.id;
+              saveState();
+              updateCurrentMeetingDisplay();
+              setCurrentSection("location");
+            });
+            const btnDelete = document.createElement("button");
+            btnDelete.className = "delete";
+            btnDelete.textContent = "删除";
+            btnDelete.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (!confirm("您是否要删除该会议信息？")) return;
+              state.meetings = state.meetings.filter((mm) => mm.id !== m.id);
+              if (state.selectedMeetingId === m.id) state.selectedMeetingId = null;
+              saveState();
+              updateCurrentMeetingDisplay();
+              renderAllSections();
+            });
+            actions.appendChild(btnEdit);
+            actions.appendChild(btnDelete);
+            tab.addEventListener("click", () => {
+              state.selectedMeetingId = m.id;
+              saveState();
+              updateCurrentMeetingDisplay();
+              renderAllSections();
+            });
+            tab.appendChild(actions);
+            listEl.appendChild(tab);
+          });
+      }
+      function updateCurrentMeetingDisplay() {
+        const span = document.getElementById("currentMeetingName");
+        const m = getSelectedMeeting();
+        span.textContent = m ? m.name : "未选择";
+      }
+      function handleAddMeeting() {
+        const name = prompt("请输入会议名称：");
+        if (!name) return;
+        const id = "m-" + Date.now();
+        const meeting = {
+          id,
+          name,
+          createdAt: Date.now(),
+          location: {
+            roomNumber: "",
+            meetingDate: "",
+            startTime: "",
+            endTime: "",
+            groupCount: "",
+            peoplePerGroup: "",
+            hasWorkOrder: false
+          },
+          startTime: "09:00",
+          agendaItems: [],
+          participants: [],
+          groups: [],
+          groupsSaved: false,
+        };
+        state.meetings.push(meeting);
+        state.selectedMeetingId = id;
+        saveState();
+        updateCurrentMeetingDisplay();
+        setCurrentSection("location");
+      }
+
+      // 会议地点
+      function generateWorkOrderText() {
+        // 直接从表单读取当前输入的值，而不是从保存的数据读取
+        const inputRoomNumber = document.getElementById("inputRoomNumber");
+        const inputMeetingDate = document.getElementById("inputMeetingDate");
+        const inputLocationStartTime = document.getElementById("inputLocationStartTime");
+        const inputLocationEndTime = document.getElementById("inputLocationEndTime");
+        const inputLocationGroupCount = document.getElementById("inputLocationGroupCount");
+        const inputPeoplePerGroup = document.getElementById("inputPeoplePerGroup");
+
+        const roomNumber = inputRoomNumber ? inputRoomNumber.value.trim() : "";
+        const meetingDate = inputMeetingDate ? inputMeetingDate.value.trim() : "";
+        const startTime = inputLocationStartTime ? inputLocationStartTime.value.trim() : "";
+        const endTime = inputLocationEndTime ? inputLocationEndTime.value.trim() : "";
+        const groupCount = inputLocationGroupCount ? inputLocationGroupCount.value.trim() : "";
+        const peoplePerGroup = inputPeoplePerGroup ? inputPeoplePerGroup.value.trim() : "";
+
+        // 生成时间段文本
+        let timeRange = "";
+        if (startTime && endTime) {
+          timeRange = `${startTime}-${endTime}`;
+        } else if (startTime) {
+          timeRange = startTime;
+        } else if (endTime) {
+          timeRange = endTime;
+        }
+
+        const text = `会议时间：${meetingDate || "待填写"} ${timeRange}
+会议地点：${roomNumber || "待填写"}
+摆台需求：${groupCount || "X"}组，每组${peoplePerGroup || "X"}人，每组配白板、白板笔、组牌、麦克风（务必确认换好电池~），配一只翻页笔和Mac拓展坞
+每组的组牌、在门口摆两张签到桌，需要几个装手机的小盒子~一些插排。`;
+
+        return text;
+      }
+
+      function updateWorkOrderPreview() {
+        const preview = document.getElementById("workOrderPreview");
+        if (!preview) return;
+        const text = generateWorkOrderText();
+        preview.value = text;
+      }
+
+      function renderLocationSection() {
+        const noMeetingEl = document.getElementById("locationNoMeeting");
+        const formEl = document.getElementById("locationForm");
+        const meeting = getSelectedMeeting();
+        if (!meeting) {
+          noMeetingEl.hidden = false;
+          formEl.hidden = true;
+          return;
+        }
+        noMeetingEl.hidden = true;
+        formEl.hidden = false;
+
+        const inputRoomNumber = document.getElementById("inputRoomNumber");
+        const inputMeetingDate = document.getElementById("inputMeetingDate");
+        const inputLocationStartTime = document.getElementById("inputLocationStartTime");
+        const inputLocationEndTime = document.getElementById("inputLocationEndTime");
+        const inputLocationGroupCount = document.getElementById("inputLocationGroupCount");
+        const inputPeoplePerGroup = document.getElementById("inputPeoplePerGroup");
+        const toggle = document.getElementById("toggleWorkOrder");
+        const label = document.getElementById("toggleWorkOrderLabel");
+
+        const loc = meeting.location || {};
+        inputRoomNumber.value = loc.roomNumber || "";
+        inputMeetingDate.value = loc.meetingDate || "";
+        inputLocationStartTime.value = loc.startTime || "";
+        inputLocationEndTime.value = loc.endTime || "";
+        inputLocationGroupCount.value = loc.groupCount || "";
+        inputPeoplePerGroup.value = loc.peoplePerGroup || "";
+
+        const hasWorkOrder = !!loc.hasWorkOrder;
+        toggle.classList.toggle("on", hasWorkOrder);
+        label.textContent = hasWorkOrder ? "已拉" : "没有";
+      }
+
+      function saveLocation(goNext) {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+
+        const inputRoomNumber = document.getElementById("inputRoomNumber");
+        const inputMeetingDate = document.getElementById("inputMeetingDate");
+        const inputLocationStartTime = document.getElementById("inputLocationStartTime");
+        const inputLocationEndTime = document.getElementById("inputLocationEndTime");
+        const inputLocationGroupCount = document.getElementById("inputLocationGroupCount");
+        const inputPeoplePerGroup = document.getElementById("inputPeoplePerGroup");
+        const toggle = document.getElementById("toggleWorkOrder");
+        const hasWorkOrder = toggle.classList.contains("on");
+
+        meeting.location = {
+          roomNumber: inputRoomNumber.value.trim(),
+          meetingDate: inputMeetingDate.value.trim(),
+          startTime: inputLocationStartTime.value.trim(),
+          endTime: inputLocationEndTime.value.trim(),
+          groupCount: inputLocationGroupCount.value.trim(),
+          peoplePerGroup: inputPeoplePerGroup.value.trim(),
+          hasWorkOrder
+        };
+
+        // 映射：开始时间 -> 会议议程的开始时间
+        if (inputLocationStartTime.value) {
+          meeting.startTime = inputLocationStartTime.value;
+        }
+
+        saveState();
+        if (goNext) setCurrentSection("agenda");
+        else alert("地点信息已保存。");
+      }
+
+      function setupLocationEvents() {
+        const toggle = document.getElementById("toggleWorkOrder");
+        const label = document.getElementById("toggleWorkOrderLabel");
+        toggle.addEventListener("click", () => {
+          toggle.classList.toggle("on");
+          const on = toggle.classList.contains("on");
+          label.textContent = on ? "已拉" : "没有";
+        });
+
+        // 生成工单文案按钮
+        document.getElementById("btnGenerateWorkOrder").addEventListener("click", () => {
+          updateWorkOrderPreview();
+        });
+
+        // 复制工单文案按钮
+        document.getElementById("btnCopyWorkOrder").addEventListener("click", async () => {
+          const text = generateWorkOrderText();
+          if (!text) {
+            alert("无法生成工单文案，请先填写信息。");
+            return;
+          }
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+            } else {
+              const textarea = document.createElement("textarea");
+              textarea.value = text;
+              document.body.appendChild(textarea);
+              textarea.select();
+              document.execCommand("copy");
+              document.body.removeChild(textarea);
+            }
+            alert("工单文案已复制到剪贴板。");
+          } catch {
+            alert("复制失败，请手动选择文本复制。");
+          }
+        });
+
+        document.getElementById("btnLocationSave").addEventListener("click", () => saveLocation(false));
+        document.getElementById("btnLocationNext").addEventListener("click", () => saveLocation(true));
+      }
+
+      // 议程
+      function minutesToTime(total) {
+        const h = Math.floor(total / 60) % 24;
+        const m = total % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+      function computeAgendaTimes(startTime, items) {
+        const result = [];
+        let [h, m] = (startTime || "09:00").split(":").map((v) => Number(v));
+        let currentMinutes = h * 60 + m;
+        for (const it of items) {
+          const duration = Number(it.durationMinutes || 0);
+          const begin = currentMinutes;
+          const end = begin + duration;
+          const beginText = minutesToTime(begin);
+          const endText = minutesToTime(end);
+          result.push({ ...it, timeText: duration > 0 ? `${beginText} - ${endText}` : "" });
+          currentMinutes = end;
+        }
+        return result;
+      }
+      function collectAgendaFromDom() {
+        const tbody = document.getElementById("agendaTbody");
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+        const items = [];
+        rows.forEach((tr) => {
+          const tds = tr.querySelectorAll("td");
+          const select = tds[1].querySelector("select");
+          const inputTitle = tds[2].querySelector("input");
+          const inputOwner = tds[3].querySelector("input");
+          const inputDuration = tds[4].querySelector("input");
+          const title = inputTitle.value.trim();
+          const owner = inputOwner.value.trim();
+          const duration = Number(inputDuration.value || 0);
+          const type = select.value;
+          if (!title && !owner && duration === 0) return;
+          items.push({ type, title, owner, durationMinutes: duration });
+        });
+        return items;
+      }
+      function refreshAgendaTimes() {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        meeting.agendaItems = collectAgendaFromDom();
+        saveState();
+        renderAgendaSection();
+      }
+      function createAgendaRow(item, index) {
+        const tr = document.createElement("tr");
+        tr.className = "agenda-row";
+        if (item.type === "LUNCH") tr.classList.add("lunch");
+        tr.draggable = true;
+        const tdDrag = document.createElement("td");
+        tdDrag.innerHTML = '<span class="drag-handle">⋮⋮</span>';
+        tr.appendChild(tdDrag);
+        const tdType = document.createElement("td");
+        const select = document.createElement("select");
+        AgendaTypeOptions.forEach((opt) => {
+          const option = document.createElement("option");
+          option.value = opt.value;
+          option.textContent = opt.label;
+          if (item.type === opt.value) option.selected = true;
+          select.appendChild(option);
+        });
+        select.addEventListener("change", () => {
+          if (select.value === "LUNCH") tr.classList.add("lunch");
+          else tr.classList.remove("lunch");
+          refreshAgendaTimes();
+        });
+        tdType.appendChild(select);
+        tr.appendChild(tdType);
+        const tdTitle = document.createElement("td");
+        const inputTitle = document.createElement("input");
+        inputTitle.type = "text";
+        inputTitle.value = item.title || "";
+        inputTitle.addEventListener("change", refreshAgendaTimes);
+        tdTitle.appendChild(inputTitle);
+        tr.appendChild(tdTitle);
+        const tdOwner = document.createElement("td");
+        const inputOwner = document.createElement("input");
+        inputOwner.type = "text";
+        inputOwner.value = item.owner || "";
+        inputOwner.addEventListener("change", refreshAgendaTimes);
+        tdOwner.appendChild(inputOwner);
+        tr.appendChild(tdOwner);
+        const tdDuration = document.createElement("td");
+        const inputDuration = document.createElement("input");
+        inputDuration.type = "number";
+        inputDuration.min = "0";
+        inputDuration.max = "120";
+        inputDuration.step = "10";
+        inputDuration.value = item.durationMinutes ?? 0;
+        inputDuration.addEventListener("change", () => {
+          const val = Number(inputDuration.value || 0);
+          if (val < 0 || val > 120 || val % 10 !== 0) {
+            inputDuration.classList.add("input-error");
+          } else {
+            inputDuration.classList.remove("input-error");
+            refreshAgendaTimes();
+          }
+        });
+        tdDuration.appendChild(inputDuration);
+        tr.appendChild(tdDuration);
+        const tdTime = document.createElement("td");
+        tdTime.textContent = item.timeText || "";
+        tr.appendChild(tdTime);
+        const tdActions = document.createElement("td");
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn small secondary";
+        btnDel.textContent = "×";
+        btnDel.addEventListener("click", () => {
+          const meeting = getSelectedMeeting();
+          if (!meeting) return;
+          meeting.agendaItems.splice(index, 1);
+          saveState();
+          renderAgendaSection();
+        });
+        tdActions.appendChild(btnDel);
+        tr.appendChild(tdActions);
+        tr.addEventListener("dragstart", (e) => {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", index.toString());
+        });
+        tr.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+        });
+        tr.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const fromIndex = Number(e.dataTransfer.getData("text/plain"));
+          const toIndex = index;
+          reorderAgenda(fromIndex, toIndex);
+        });
+        return tr;
+      }
+      function reorderAgenda(fromIndex, toIndex) {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const items = meeting.agendaItems || [];
+        if (
+          fromIndex < 0 ||
+          fromIndex >= items.length ||
+          toIndex < 0 ||
+          toIndex >= items.length
+        )
+          return;
+        const [moved] = items.splice(fromIndex, 1);
+        items.splice(toIndex, 0, moved);
+        meeting.agendaItems = items;
+        saveState();
+        renderAgendaSection();
+      }
+      function renderAgendaSection() {
+        const noMeetingEl = document.getElementById("agendaNoMeeting");
+        const formEl = document.getElementById("agendaForm");
+        const meeting = getSelectedMeeting();
+        if (!meeting) {
+          noMeetingEl.hidden = false;
+          formEl.hidden = true;
+          return;
+        }
+        noMeetingEl.hidden = true;
+        formEl.hidden = false;
+        const inputStartTime = document.getElementById("inputStartTime");
+        inputStartTime.value = meeting.startTime || "09:00";
+        inputStartTime.onchange = () => {
+          const m = getSelectedMeeting();
+          if (!m) return;
+          m.startTime = inputStartTime.value || "09:00";
+          saveState();
+          renderAgendaSection();
+        };
+        const tbody = document.getElementById("agendaTbody");
+        tbody.innerHTML = "";
+        const withTime = computeAgendaTimes(meeting.startTime, meeting.agendaItems || []);
+        withTime.forEach((item, index) => tbody.appendChild(createAgendaRow(item, index)));
+      }
+      function saveAgenda(goNext) {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const inputStartTime = document.getElementById("inputStartTime");
+        meeting.startTime = inputStartTime.value || "09:00";
+        meeting.agendaItems = collectAgendaFromDom();
+        saveState();
+        if (goNext) setCurrentSection("participants");
+        else alert("议程已保存。");
+      }
+      function setupAgendaEvents() {
+        document.getElementById("btnAddAgendaItem").addEventListener("click", () => {
+          const meeting = getSelectedMeeting();
+          if (!meeting) return;
+          meeting.agendaItems.push({ type: "DISCUSS", title: "", owner: "", durationMinutes: 30 });
+          saveState();
+          renderAgendaSection();
+        });
+        document.getElementById("btnAgendaSave").addEventListener("click", () => saveAgenda(false));
+        document.getElementById("btnAgendaNext").addEventListener("click", () => saveAgenda(true));
+      }
+
+      // 人员名单渲染
+      function renderParticipantsSection() {
+        const noMeetingEl = document.getElementById("participantsNoMeeting");
+        const contentEl = document.getElementById("participantsContent");
+        const meeting = getSelectedMeeting();
+        if (!meeting) {
+          noMeetingEl.hidden = false;
+          contentEl.hidden = true;
+          return;
+        }
+        noMeetingEl.hidden = true;
+        contentEl.hidden = false;
+
+        // 映射：从会议地点页获取组数作为默认值
+        const inputGroupCount = document.getElementById("inputGroupCount");
+        if (inputGroupCount && meeting.location && meeting.location.groupCount) {
+          const groupCount = Number(meeting.location.groupCount);
+          if (!isNaN(groupCount) && groupCount > 0) {
+            inputGroupCount.value = groupCount;
+          }
+        }
+
+        renderParticipantsList();
+        renderGroups();
+      }
+      function renderParticipantsList() {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const container = document.getElementById("participantsList");
+        container.innerHTML = "";
+        const participants = meeting.participants || [];
+        if (participants.length === 0) {
+          container.textContent = "暂未添加人员。";
+          return;
+        }
+        const table = document.createElement("table");
+        table.className = "participants-table";
+        const thead = document.createElement("thead");
+        thead.innerHTML = "<tr><th>部门</th><th>姓名</th><th style='width:60px'>操作</th></tr>";
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        participants.forEach((p) => {
+          const tr = document.createElement("tr");
+          const tdDept = document.createElement("td");
+          const inputDept = document.createElement("input");
+          inputDept.type = "text";
+          inputDept.value = p.dept || "";
+          inputDept.addEventListener("change", () => {
+            p.dept = inputDept.value.trim();
+            meeting.groupsSaved = false;
+            saveState();
+            renderGroups();
+          });
+          tdDept.appendChild(inputDept);
+          const tdName = document.createElement("td");
+          const inputName = document.createElement("input");
+          inputName.type = "text";
+          inputName.value = p.name || "";
+          inputName.addEventListener("change", () => {
+            p.name = inputName.value.trim();
+            meeting.groupsSaved = false;
+            saveState();
+            renderGroups();
+          });
+          tdName.appendChild(inputName);
+          const tdOp = document.createElement("td");
+          const btnDel = document.createElement("button");
+          btnDel.className = "btn small secondary";
+          btnDel.textContent = "删";
+          btnDel.addEventListener("click", () => {
+            if (!confirm("确定删除该人员？")) return;
+            const idx = meeting.participants.findIndex((x) => x.id === p.id);
+            if (idx >= 0) meeting.participants.splice(idx, 1);
+            (meeting.groups || []).forEach((g) => {
+              g.memberIds = (g.memberIds || []).filter((id) => id !== p.id);
+              if (g.leaderId === p.id) g.leaderId = null;
+            });
+            meeting.groupsSaved = false;
+            saveState();
+            renderParticipantsList();
+            renderGroups();
+          });
+          tdOp.appendChild(btnDel);
+          tr.appendChild(tdDept);
+          tr.appendChild(tdName);
+          tr.appendChild(tdOp);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        container.appendChild(table);
+      }
+
+      // 组长 & 分组
+      function setupMemberCardDrag(card) {
+        card.addEventListener("dragstart", (e) => {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("participantId", card.dataset.participantId);
+          e.dataTransfer.setData("fromGroupId", card.dataset.groupId || "");
+        });
+      }
+      function moveParticipantBetweenGroups(pid, fromGroupId, toGroupId) {
+        if (!pid || !toGroupId) return;
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const groups = meeting.groups || [];
+        const to = groups.find((g) => g.id === toGroupId);
+        if (!to) return;
+        groups.forEach((g) => {
+          g.memberIds = (g.memberIds || []).filter((id) => id !== pid);
+        });
+        if (!to.memberIds) to.memberIds = [];
+        to.memberIds.push(pid);
+        meeting.groupsSaved = false;
+        saveState();
+        renderGroups();
+      }
+      function setGroupLeader(pid, fromGroupId, groupId) {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const groups = meeting.groups || [];
+        const target = groups.find((g) => g.id === groupId);
+        if (!target) return;
+        // 从所有组成员中移除这个人，避免在组长和成员里重复出现
+        groups.forEach((g) => {
+          g.memberIds = (g.memberIds || []).filter((id) => id !== pid);
+          if (g.leaderId === pid && g.id !== groupId) g.leaderId = null;
+        });
+        target.leaderId = pid;
+        meeting.groupsSaved = false;
+        saveState();
+        renderGroups();
+      }
+      function clearGroupLeader(groupId, pushBackToMembers) {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const groups = meeting.groups || [];
+        const g = groups.find((x) => x.id === groupId);
+        if (!g || !g.leaderId) return;
+        const pid = g.leaderId;
+        if (pushBackToMembers) {
+          if (!g.memberIds) g.memberIds = [];
+          if (!g.memberIds.includes(pid)) g.memberIds.unshift(pid);
+        }
+        g.leaderId = null;
+        meeting.groupsSaved = false;
+        saveState();
+        renderGroups();
+      }
+      function renderGroups() {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const container = document.getElementById("groupsContainer");
+        container.innerHTML = "";
+        const groups = meeting.groups || [];
+        const participants = meeting.participants || [];
+        if (groups.length === 0) {
+          container.textContent = '还未分组，可在上方输入组数后点击"一键分组"。';
+          return;
+        }
+        groups.forEach((g) => {
+          const col = document.createElement("div");
+          col.className = "group-column";
+          col.dataset.groupId = g.id;
+          const title = document.createElement("div");
+          title.className = "group-title";
+          title.textContent = g.name + (meeting.groupsSaved ? "（已保存）" : "");
+          col.appendChild(title);
+          const leaderSlot = document.createElement("div");
+          leaderSlot.className = "leader-slot";
+          leaderSlot.dataset.groupId = g.id;
+          const label = document.createElement("span");
+          label.className = "leader-label";
+          label.textContent = "组长：";
+          leaderSlot.appendChild(label);
+          const leaderContainer = document.createElement("span");
+          leaderContainer.className = "leader-container";
+          if (g.leaderId) {
+            const leader = participants.find((p) => p.id === g.leaderId);
+            if (leader) {
+              const chip = createPersonChip(leader);
+              chip.dataset.participantId = leader.id;
+              chip.dataset.groupId = g.id;
+              chip.draggable = true;
+              setupMemberCardDrag(chip);
+              leaderContainer.appendChild(chip);
+              const btnX = document.createElement("button");
+              btnX.className = "leader-remove";
+              btnX.textContent = "×";
+              btnX.title = "取消组长";
+              btnX.addEventListener("click", () => clearGroupLeader(g.id, true));
+              leaderContainer.appendChild(btnX);
+            }
+          } else {
+            const placeholder = document.createElement("span");
+            placeholder.className = "leader-placeholder";
+            placeholder.textContent = "（将人员拖拽到此处设为组长）";
+            leaderContainer.appendChild(placeholder);
+          }
+          leaderSlot.appendChild(leaderContainer);
+          leaderSlot.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            leaderSlot.classList.add("drag-over");
+          });
+          leaderSlot.addEventListener("dragleave", () => leaderSlot.classList.remove("drag-over"));
+          leaderSlot.addEventListener("drop", (e) => {
+            e.preventDefault();
+            leaderSlot.classList.remove("drag-over");
+            const pid = e.dataTransfer.getData("participantId");
+            const fromGroupId = e.dataTransfer.getData("fromGroupId");
+            if (pid) setGroupLeader(pid, fromGroupId, g.id);
+          });
+          col.appendChild(leaderSlot);
+          const membersDiv = document.createElement("div");
+          membersDiv.className = "group-members";
+          (g.memberIds || []).forEach((pid) => {
+            const p = participants.find((x) => x.id === pid);
+            if (!p) return;
+            const card = document.createElement("div");
+            card.className = "member-card";
+            card.textContent = `${p.name}（${p.dept || ""}）`;
+            card.draggable = true;
+            card.dataset.participantId = p.id;
+            card.dataset.groupId = g.id;
+            setupMemberCardDrag(card);
+            membersDiv.appendChild(card);
+          });
+          col.appendChild(membersDiv);
+          col.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            col.classList.add("drag-over");
+          });
+          col.addEventListener("dragleave", () => col.classList.remove("drag-over"));
+          col.addEventListener("drop", (e) => {
+            e.preventDefault();
+            col.classList.remove("drag-over");
+            const pid = e.dataTransfer.getData("participantId");
+            const fromGroupId = e.dataTransfer.getData("fromGroupId");
+            if (pid) moveParticipantBetweenGroups(pid, fromGroupId, g.id);
+          });
+          container.appendChild(col);
+        });
+      }
+
+      // 一键分组：随机 + 部门打散 + 人数均分 + 组长固定
+      function autoGroup() {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const participants = meeting.participants || [];
+        if (participants.length === 0) {
+          alert("请先添加会议人员。");
+          return;
+        }
+        const input = document.getElementById("inputGroupCount");
+        let n = Number(input.value || 0);
+        if (!Number.isInteger(n) || n < 1 || n > 100) {
+          alert("组数格式不正确，请输入 1-100 的整数。");
+          return;
+        }
+        if (n > participants.length) {
+          n = participants.length;
+          input.value = String(n);
+        }
+        if (meeting.groups && meeting.groups.length > 0 && meeting.groupsSaved) {
+          const ok = confirm("您的旧分组将不会被保存，确定重新分组吗？");
+          if (!ok) return;
+        }
+        const oldGroups = meeting.groups || [];
+        const leaderIdsByIndex = [];
+        for (let i = 0; i < n; i++) {
+          const g = oldGroups[i];
+          leaderIdsByIndex[i] = g && g.leaderId ? g.leaderId : null;
+        }
+        const groups = [];
+        for (let i = 0; i < n; i++) {
+          groups.push({
+            id: "g-" + Date.now() + "-" + i + "-" + Math.random().toString(16).slice(2),
+            name: `第${i + 1}组`,
+            memberIds: [],
+            leaderId: leaderIdsByIndex[i] || null,
+          });
+        }
+        const leadersSet = new Set(leaderIdsByIndex.filter(Boolean));
+        const assignable = participants
+          .filter((p) => !leadersSet.has(p.id))
+          .slice()
+          .sort(() => Math.random() - 0.5);
+        const groupDeptCount = new Map();
+        groups.forEach((g) => {
+          const map = new Map();
+          if (g.leaderId) {
+            const leader = participants.find((p) => p.id === g.leaderId);
+            if (leader) {
+              const dept = leader.dept || "未分配部门";
+              map.set(dept, 1);
+            }
+          }
+          groupDeptCount.set(g.id, map);
+        });
+        assignable.forEach((p) => {
+          const dept = p.dept || "未分配部门";
+          let minSize = Infinity;
+          groups.forEach((g) => {
+            const size = g.memberIds.length + (g.leaderId ? 1 : 0);
+            if (size < minSize) minSize = size;
+          });
+          const candidateGroups = groups.filter(
+            (g) => g.memberIds.length + (g.leaderId ? 1 : 0) === minSize
+          );
+          let bestGroup = candidateGroups[0];
+          let bestDeptCount = Infinity;
+          candidateGroups.forEach((g) => {
+            const deptMap = groupDeptCount.get(g.id);
+            const c = deptMap.get(dept) || 0;
+            if (c < bestDeptCount) {
+              bestDeptCount = c;
+              bestGroup = g;
+            }
+          });
+          bestGroup.memberIds.push(p.id);
+          const deptMap = groupDeptCount.get(bestGroup.id);
+          deptMap.set(dept, (deptMap.get(dept) || 0) + 1);
+        });
+        meeting.groups = groups;
+        meeting.groupsSaved = false;
+        saveState();
+        renderGroups();
+      }
+
+      // 批量添加人员 + 分组按钮
+      function setupParticipantsEvents() {
+        const tabButtons = document.querySelectorAll(".tab-button");
+        tabButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            tabButtons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            const tab = btn.dataset.partTab;
+            document.getElementById("tabGrouping").hidden = tab !== "grouping";
+            document.getElementById("tabCheck").hidden = tab !== "check";
+          });
+        });
+        document.getElementById("btnAddParticipant").addEventListener("click", () => {
+          const meeting = getSelectedMeeting();
+          if (!meeting) return;
+          const inputName = document.getElementById("inputParticipantName");
+          const inputDept = document.getElementById("inputParticipantDept");
+          const rawNames = inputName.value;
+          const dept = inputDept.value.trim();
+          if (!rawNames || !rawNames.trim()) {
+            alert("请输入人员姓名（可多个）。");
+            return;
+          }
+          if (!dept) {
+            alert("请输入部门。");
+            return;
+          }
+          const names = rawNames
+            .split(/[、，,;；@\s\n\r]+/)
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0);
+          if (names.length === 0) {
+            alert("未解析出有效的姓名，请检查输入格式。");
+            return;
+          }
+          names.forEach((name) => {
+            const id = "p-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+            meeting.participants.push({ id, name, dept });
+          });
+          meeting.groupsSaved = false;
+          inputName.value = "";
+          inputDept.value = "";
+          saveState();
+          renderParticipantsList();
+          renderGroups();
+        });
+        document.getElementById("btnAutoGroup").addEventListener("click", autoGroup);
+        const btnSaveGroups = document.getElementById("btnSaveGroups");
+        if (btnSaveGroups) {
+          btnSaveGroups.addEventListener("click", () => {
+            const meeting = getSelectedMeeting();
+            if (!meeting) return;
+            if (!meeting.groups || meeting.groups.length === 0) {
+              alert("当前还没有分组结果，请先点击‘一键分组’。");
+              return;
+            }
+            meeting.groupsSaved = true;
+            saveState();
+            alert("当前分组已保存。");
+            renderGroups();
+          });
+        }
+        document.getElementById("btnCheck").addEventListener("click", runCheck);
+        document.getElementById("btnParticipantsSave").addEventListener("click", () => {
+          saveState();
+          alert("人员信息已保存。");
+        });
+        document.getElementById("btnParticipantsNext").addEventListener("click", () => {
+          saveState();
+          setCurrentSection("output");
+        });
+      }
+
+      // 人员检测
+      function collectCheckNamesFromTextarea() {
+        const textarea = document.getElementById("textareaCheck");
+        return textarea.value
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+      }
+      function runCheck() {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return;
+        const expected = new Set((meeting.participants || []).map((p) => p.name.trim()));
+        const actual = new Set(collectCheckNamesFromTextarea());
+        const missing = [];
+        expected.forEach((name) => {
+          if (!actual.has(name)) missing.push(name);
+        });
+        const extra = [];
+        actual.forEach((name) => {
+          if (!expected.has(name)) extra.push(name);
+        });
+        const missingList = document.getElementById("missingList");
+        const extraList = document.getElementById("extraList");
+        missingList.innerHTML = "";
+        extraList.innerHTML = "";
+        (missing.length ? missing : ["无"]).forEach((name) => {
+          const li = document.createElement("li");
+          li.textContent = name;
+          missingList.appendChild(li);
+        });
+        (extra.length ? extra : ["无"]).forEach((name) => {
+          const li = document.createElement("li");
+          li.textContent = name;
+          extraList.appendChild(li);
+        });
+      }
+
+      // 信息输出
+      function renderOutputSection() {
+        const noMeetingEl = document.getElementById("outputNoMeeting");
+        const contentEl = document.getElementById("outputContent");
+        const meeting = getSelectedMeeting();
+        if (!meeting) {
+          noMeetingEl.hidden = false;
+          contentEl.hidden = true;
+          return;
+        }
+        noMeetingEl.hidden = true;
+        contentEl.hidden = false;
+        document.getElementById("outMeetingName").textContent = meeting.name;
+
+        // 输出会议地点（包含详细地址和工单信息）
+        const loc = meeting.location || {};
+        let locText = "";
+        if (loc.roomNumber) locText += `会议地点：${loc.roomNumber}\n`;
+        if (loc.meetingDate) locText += `会议日期：${loc.meetingDate}\n`;
+        if (loc.startTime || loc.endTime) {
+          let timeRange = "";
+          if (loc.startTime && loc.endTime) {
+            timeRange = `${loc.startTime}-${loc.endTime}`;
+          } else if (loc.startTime) {
+            timeRange = loc.startTime;
+          } else if (loc.endTime) {
+            timeRange = loc.endTime;
+          }
+          locText += `会议时间：${timeRange}\n`;
+        }
+        if (loc.groupCount && loc.peoplePerGroup) {
+          locText += `分组信息：${loc.groupCount}组，每组${loc.peoplePerGroup}人`;
+        }
+        if (!locText) locText = "未填写";
+        document.getElementById("outLocationText").textContent = locText;
+
+        const outAgendaTbody = document.getElementById("outAgendaTbody");
+        outAgendaTbody.innerHTML = "";
+        const withTime = computeAgendaTimes(meeting.startTime, meeting.agendaItems || []);
+        const typeLabelMap = new Map(AgendaTypeOptions.map((o) => [o.value, o.label]));
+        withTime.forEach((item) => {
+          const tr = document.createElement("tr");
+          [
+            typeLabelMap.get(item.type) || "",
+            item.title || "",
+            item.owner || "",
+            item.durationMinutes || 0,
+            item.timeText || "",
+          ].forEach((text) => {
+            const td = document.createElement("td");
+            td.textContent = text;
+            tr.appendChild(td);
+          });
+          outAgendaTbody.appendChild(tr);
+        });
+        // 人员名单：按部门的表格
+        const outDept = document.getElementById("outParticipantsByDept");
+        outDept.innerHTML = "";
+        const participants = meeting.participants || [];
+        if (participants.length > 0) {
+          const byDept = new Map();
+          participants.forEach((p) => {
+            const dept = p.dept || "未分配部门";
+            if (!byDept.has(dept)) byDept.set(dept, []);
+            byDept.get(dept).push(p);
+          });
+          const table = document.createElement("table");
+          table.className = "output-table";
+          const thead = document.createElement("thead");
+          thead.innerHTML = "<tr><th>部门</th><th>姓名</th></tr>";
+          table.appendChild(thead);
+          const tbody = document.createElement("tbody");
+          for (const [dept, people] of byDept.entries()) {
+            const tr = document.createElement("tr");
+            const tdDept = document.createElement("td");
+            tdDept.textContent = dept;
+            const tdNames = document.createElement("td");
+            people.forEach((p) => tdNames.appendChild(createPersonChip(p)));
+            tr.appendChild(tdDept);
+            tr.appendChild(tdNames);
+            tbody.appendChild(tr);
+          }
+          table.appendChild(tbody);
+          outDept.appendChild(table);
+        }
+        // 人员分组：分组/组长/成员表格
+        const outGroups = document.getElementById("outGroups");
+        outGroups.innerHTML = "";
+        const groups = meeting.groups || [];
+        if (groups.length > 0) {
+          const groupTable = document.createElement("table");
+          groupTable.className = "output-table";
+          const theadG = document.createElement("thead");
+          theadG.innerHTML = "<tr><th>分组</th><th>组长</th><th>成员</th></tr>";
+          groupTable.appendChild(theadG);
+          const tbodyG = document.createElement("tbody");
+          groups.forEach((g) => {
+            const tr = document.createElement("tr");
+            const tdGroup = document.createElement("td");
+            tdGroup.textContent = g.name;
+            const tdLeader = document.createElement("td");
+            if (g.leaderId) {
+              const leader = participants.find((p) => p.id === g.leaderId);
+              if (leader) tdLeader.appendChild(createPersonChip(leader));
+              else tdLeader.textContent = "-";
+            } else {
+              tdLeader.textContent = "（未指定）";
+            }
+            const tdMembers = document.createElement("td");
+            const memberIds = g.memberIds || [];
+            if (memberIds.length === 0) {
+              tdMembers.textContent = "（暂无成员）";
+            } else {
+              memberIds
+                .map((pid) => participants.find((p) => p.id === pid))
+                .filter(Boolean)
+                .forEach((p) => tdMembers.appendChild(createPersonChip(p)));
+            }
+            tr.appendChild(tdGroup);
+            tr.appendChild(tdLeader);
+            tr.appendChild(tdMembers);
+            tbodyG.appendChild(tr);
+          });
+          groupTable.appendChild(tbodyG);
+          outGroups.appendChild(groupTable);
+        }
+      }
+      function buildPlainTextForCopy() {
+        const meeting = getSelectedMeeting();
+        if (!meeting) return "";
+        const loc = meeting.location || {};
+        const withTime = computeAgendaTimes(meeting.startTime, meeting.agendaItems || []);
+        const typeLabelMap = new Map(AgendaTypeOptions.map((o) => [o.value, o.label]));
+        const participants = meeting.participants || [];
+        const groups = meeting.groups || [];
+        let text = "";
+        text += `【会议名称】\n${meeting.name}\n\n`;
+        text += "【会议地点】\n";
+        if (loc.roomNumber) text += `会议地点：${loc.roomNumber}\n`;
+        if (loc.meetingDate) text += `会议日期：${loc.meetingDate}\n`;
+        if (loc.startTime || loc.endTime) {
+          let timeRange = "";
+          if (loc.startTime && loc.endTime) {
+            timeRange = `${loc.startTime}-${loc.endTime}`;
+          } else if (loc.startTime) {
+            timeRange = loc.startTime;
+          } else if (loc.endTime) {
+            timeRange = loc.endTime;
+          }
+          text += `会议时间：${timeRange}\n`;
+        }
+        if (loc.groupCount && loc.peoplePerGroup) {
+          text += `分组信息：${loc.groupCount}组，每组${loc.peoplePerGroup}人\n`;
+        }
+        if (!loc.roomNumber && !loc.meetingDate && !loc.startTime && !loc.endTime) {
+          text += "未填写\n";
+        }
+        text += "\n";
+        text += "【会议议程】\n";
+        withTime.forEach((item) => {
+          const typeLabel = typeLabelMap.get(item.type) || "";
+          text += `- ${item.timeText ? "[" + item.timeText + "] " : ""}${typeLabel}｜${
+            item.title || ""
+          }｜${item.owner || ""}｜${item.durationMinutes || 0} 分钟\n`;
+        });
+        text += "\n";
+        text += "【会议人员】\n";
+        const byDept = new Map();
+        participants.forEach((p) => {
+          const dept = p.dept || "未分配部门";
+          if (!byDept.has(dept)) byDept.set(dept, []);
+          byDept.get(dept).push(p.name);
+        });
+        for (const [dept, names] of byDept.entries()) {
+          text += `${dept}：${names.join("、")}\n`;
+        }
+        text += "\n";
+        text += "【分组情况】\n";
+        groups.forEach((g) => {
+          const leader = g.leaderId
+            ? participants.find((p) => p.id === g.leaderId)
+            : null;
+          const memberNames = (g.memberIds || [])
+            .map((pid) => participants.find((p) => p.id === pid))
+            .filter(Boolean)
+            .map((p) => p.name);
+          const leaderPart = leader ? `组长：${leader.name}；` : "";
+          const membersPart = memberNames.length
+            ? `成员：${memberNames.join("、")}`
+            : "成员：无";
+          text += `${g.name}：${leaderPart}${membersPart}\n`;
+        });
+        return text;
+      }
+      function setupOutputEvents() {
+        document.getElementById("btnCopyText").addEventListener("click", async () => {
+          const text = buildPlainTextForCopy();
+          if (!text) return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+            } else {
+              const textarea = document.createElement("textarea");
+              textarea.value = text;
+              document.body.appendChild(textarea);
+              textarea.select();
+              document.execCommand("copy");
+              document.body.removeChild(textarea);
+            }
+            alert("已复制到剪贴板。");
+          } catch {
+            alert("复制失败，可以手动选择文本复制。");
+          }
+        });
+        document.getElementById("btnExportImage").addEventListener("click", () => {
+          const card = document.getElementById("outputCard");
+          html2canvas(card, { scale: 2, useCORS: true }).then((canvas) => {
+            const dataUrl = canvas.toDataURL("image/png");
+            const link = document.createElement("a");
+            link.href = dataUrl;
+            link.download = "会议信息.png";
+            link.textContent = "点击下载生成的会议信息图片";
+            link.className = "download-link";
+            const container = document.getElementById("downloadArea");
+            container.innerHTML = "";
+            container.appendChild(link);
+          });
+        });
+      }
+
+      // 通用初始化
+      function renderAllSections() {
+        renderBoardSection();
+        updateCurrentMeetingDisplay();
+        renderLocationSection();
+        renderAgendaSection();
+        renderParticipantsSection();
+        renderOutputSection();
+      }
+      function setupNavEvents() {
+        document.querySelectorAll(".nav-item").forEach((btn) => {
+          btn.addEventListener("click", () => setCurrentSection(btn.dataset.section));
+        });
+      }
+      function init() {
+        loadState();
+        document.getElementById("btnAddMeeting").addEventListener("click", handleAddMeeting);
+        setupNavEvents();
+        setupLocationEvents();
+        setupAgendaEvents();
+        setupParticipantsEvents();
+        setupOutputEvents();
+        showSection("board");
+        renderAllSections();
+      }
+      document.addEventListener("DOMContentLoaded", init);
+    </script>
+  </body>
+</html>

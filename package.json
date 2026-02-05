@@ -1,0 +1,15 @@
+{
+  "name": "meeting-assistant",
+  "version": "1.0.0",
+  "description": "会议运营助手",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["meeting", "assistant"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
